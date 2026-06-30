@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrthoNow — GTM Event Schema · Task 01</title>
+<style>
+  :root {
+    --paper: #F6F2EA;
+    --paper-warm: #F0EAD9;
+    --ink: #1B2A3D;
+    --ink-soft: #3A4A5C;
+    --teal: #2D6E63;
+    --teal-light: #E2EEEA;
+    --teal-mid: #8FB8AE;
+    --rust: #B5562C;
+    --rust-light: #F4E3D6;
+    --rust-mid: #D99A6F;
+    --line: #D8D0BC;
+    --line-strong: #B8AD8F;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Iowan Old Style', 'Georgia', 'Charter', serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+
+  .mono {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', 'Consolas', monospace;
+  }
+
+  /* ══════════════ SPINE LAYOUT ══════════════ */
+  .chart-spine {
+    max-width: 980px;
+    margin: 0 auto;
+    position: relative;
+    padding: 0 0 6rem;
+  }
+
+  /* the continuous rule running down the left, like a chart film strip */
+  .chart-spine::before {
+    content: '';
+    position: absolute;
+    left: 64px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--line-strong) 0px, var(--line-strong) 4px,
+      transparent 4px, transparent 9px
+    );
+  }
+  @media (max-width: 760px) {
+    .chart-spine::before { left: 24px; }
+  }
+
+  /* ══════════════ MASTHEAD ══════════════ */
+  .masthead {
+    padding: 3.5rem 0 2.5rem 110px;
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 3rem;
+  }
+  @media (max-width: 760px) { .masthead { padding-left: 60px; } }
+
+  .chart-id {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--teal);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chart-id::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    flex-shrink: 0;
+  }
+
+  .masthead h1 {
+    font-size: 2.6rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+    color: var(--ink);
+  }
+  .masthead h1 em {
+    font-style: italic;
+    color: var(--rust);
+  }
+
+  .masthead .deck {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  .vitals-row {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 1.75rem;
+    flex-wrap: wrap;
+  }
+  .vital {
+    border-left: 2px solid var(--teal);
+    padding-left: 10px;
+  }
+  .vital .vital-label {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    opacity: 0.7;
+  }
+  .vital .vital-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+
+  /* ══════════════ TAB / SECTION HEADERS ══════════════ */
+  .tab {
+    position: relative;
+    padding: 0 0 0 110px;
+    margin: 4rem 0 1.75rem;
+  }
+  @media (max-width: 760px) { .tab { padding-left: 60px; } }
+
+  .tab-marker {
+    position: absolute;
+    left: 64px;
+    top: 2px;
+    transform: translateX(-50%);
+    width: 26px; height: 26px;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    z-index: 2;
+  }
+  @media (max-width: 760px) { .tab-marker { left: 24px; } }
+
+  .tab-eyebrow {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 4px;
+  }
+  .tab h2 {
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  .tab-note {
+    font-size: 14px;
+    color: var(--ink-soft);
+    max-width: 660px;
+    margin-top: 0.6rem;
+    line-height: 1.7;
+  }
+  .tab-note code { 
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    background: var(--teal-light);
+    color: var(--teal);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  .content-block {
+    padding-left: 110px;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 760px) { .content-block { padding-left: 60px; } }
+
+  /* ══════════════ ANNOTATION CALLOUT ══════════════ */
+  .annotation {
+    margin: 0 0 1.75rem 110px;
+    max-width: 760px;
+    border: 1px solid var(--rust);
+    background: var(--rust-light);
+    border-radius: 3px;
+    padding: 1rem 1.3rem;
+    position: relative;
+  }
+  @media (max-width: 760px) { .annotation { margin-left: 60px; } }
+  .annotation::before {
+    content: 'NOTE';
+    position: absolute;
+    top: -9px; left: 14px;
+    background: var(--rust);
+    color: var(--paper);
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+  .annotation p {
+    font-size: 13.5px;
+    color: #5A2E14;
+    line-height: 1.7;
+  }
+  .annotation strong { color: #4A1B0C; }
+
+  .annotation.teal {
+    border-color: var(--teal);
+    background: var(--teal-light);
+  }
+  .annotation.teal::before {
+    content: 'IMPLEMENTATION';
+    background: var(--teal);
+  }
+  .annotation.teal p { color: #173A33; }
+  .annotation.teal strong { color: #0E251F; }
+
+  /* ══════════════ EVENT SCHEMA TABLE (chart-record style) ══════════════ */
+  .record-group {
+    margin: 0 0 0.5rem 110px;
+    max-width: 800px;
+  }
+  @media (max-width: 760px) { .record-group { margin-left: 60px; } }
+
+  .record-group-label {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding: 10px 0 6px;
+    border-bottom: 1px solid var(--line-strong);
+    margin-top: 1.5rem;
+  }
+  .record-group:first-of-type .record-group-label { margin-top: 0; }
+
+  .event-record {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  @media (max-width: 600px) {
+    .event-record { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  .event-record-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .event-name-tag {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--paper-warm);
+    border: 1px solid var(--line-strong);
+    padding: 3px 8px;
+    border-radius: 3px;
+    display: inline-block;
+    width: fit-content;
+  }
+  .trigger-pill {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .trigger-pill::before {
+    content: '▸';
+    color: var(--rust);
+  }
+  .conv-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--rust);
+    padding: 2px 7px;
+    border-radius: 2px;
+    width: fit-content;
+  }
+
+  .event-record-body {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--line);
+  }
+  @media (max-width: 600px) { .event-record-body { padding-left: 0; border-left: none; } }
+
+  .param-line {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.9;
+  }
+  .param-line .p-key { color: var(--teal); }
+
+  .ga4-target {
+    font-size: 13px;
+    color: var(--ink);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .ga4-target strong { color: var(--ink); font-weight: 700; }
+  .ga4-target span.aud {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 3px;
+    font-style: italic;
+  }
+
+  /* ══════════════ VITALS CHART (funnel as declining bars) ══════════════ */
+  .vitals-chart {
+    margin: 0 0 2rem 110px;
+    max-width: 800px;
+    background: var(--paper-warm);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 1.75rem 2rem 1.5rem;
+  }
+  @media (max-width: 760px) { .vitals-chart { margin-left: 60px; padding: 1.25rem 1.25rem 1rem;} }
+
+  .vitals-chart-title {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 60px;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (max-width: 600px) {
+    .bar-row { grid-template-columns: 100px 1fr 50px; gap: 8px; }
+  }
+  .bar-row:last-child { border-bottom: none; }
+
+  .bar-label {
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .bar-label .bar-event {
+    display: block;
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .bar-track {
+    height: 18px;
+    background: #E8E1CE;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 2px;
+  }
+  .bar-fill.warn { background: var(--rust-mid); }
+  .bar-fill.confirm { background: var(--rust); }
+
+  .bar-pct {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  /* ══════════════ JSON BLOCKS — clinical-record style ══════════════ */
+  .json-record {
+    margin: 0 0 1.5rem 110px;
+    max-width: 760px;
+    background: #15212F;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--ink);
+  }
+  @media (max-width: 760px) { .json-record { margin-left: 60px; } }
+
+  .json-record-tab {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 8px 16px;
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .json-record-tab .step-tag {
+    color: var(--rust-mid);
+  }
+
+  pre.json-pre {
+    padding: 1.1rem 1.4rem;
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.75;
+    color: #C9D6E3;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .json-pre .k { color: var(--teal-mid); }
+  .json-pre .s { color: #E8C99A; }
+  .json-pre .n { color: var(--rust-mid); }
+  .json-pre .c { color: #5A6B7D; font-style: italic; }
+
+  /* ══════════════ DEV BRIEF — clinical instruction sheet ══════════════ */
+  .brief-sheet {
+    margin: 0 0 1.5rem 110px;
+    max-width: 800px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--paper);
+  }
+  @media (max-width: 760px) { .brief-sheet { margin-left: 60px; } }
+
+  .brief-sheet-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 20px;
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .brief-item {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brief-item:last-child { border-bottom: none; }
+  .brief-item-num {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rust);
+  }
+  .brief-item h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .brief-item p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .brief-item code {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    background: var(--paper-warm);
+    color: var(--teal);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  /* ══════════════ CONVERSION VERDICT ══════════════ */
+  .verdict {
+    margin: 0 0 1.5rem 110px;
+    max-width: 800px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  @media (max-width: 760px) { .verdict { margin-left: 60px; } }
+
+  .verdict-header {
+    background: var(--ink);
+    padding: 1.1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .verdict-header .verdict-tag {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal-mid);
+  }
+  .verdict-header .verdict-event {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--paper);
+    margin-top: 3px;
+  }
+  .verdict-header .verdict-badge {
+    background: var(--rust);
+    color: var(--paper);
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 3px;
+  }
+
+  .verdict-body {
+    padding: 1.5rem;
+    background: var(--paper);
+  }
+  .verdict-body > p {
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.75;
+  }
+
+  .reason-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    margin-top: 1.5rem;
+    background: var(--line-strong);
+    border: 1px solid var(--line-strong);
+  }
+  .reason-cell {
+    background: var(--paper-warm);
+    padding: 14px 16px;
+  }
+  .reason-cell h5 {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: var(--rust);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .reason-cell p {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+
+  /* ══════════════ FOOTER ══════════════ */
+  .chart-footer {
+    padding: 3rem 0 0 110px;
+    margin-top: 3rem;
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 760px) { .chart-footer { padding-left: 60px; } }
+  .chart-footer p {
+    font-family: 'SFMono-Regular', 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+    line-height: 1.9;
+  }
+  .chart-footer strong { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="chart-spine">
+
+  <!-- ═══════════════ MASTHEAD ═══════════════ -->
+  <div class="masthead">
+    <div class="chart-id">Chart ref. NMZ-ON-01 / Developer track</div>
+    <h1>GTM event<br><em>schema</em> &amp; funnel diagnostics</h1>
+    <p class="deck">Namoza × OrthoNow — full interaction tracking plan, written for implementation before paid media goes live.</p>
+
+    <div class="vitals-row">
+      <div class="vital">
+        <div class="vital-label">Clinics tracked</div>
+        <div class="vital-value">9 across Bengaluru, Hyderabad, Chennai</div>
+      </div>
+      <div class="vital">
+        <div class="vital-label">Funnel depth</div>
+        <div class="vital-value">3-step booking flow</div>
+      </div>
+      <div class="vital">
+        <div class="vital-label">Current baseline</div>
+        <div class="vital-value">2.1% conversion vs 6–8% benchmark</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SECTION 01 ═══════════════ -->
+  <div class="tab">
+    <div class="tab-marker">01</div>
+    <div class="tab-eyebrow">Full event inventory</div>
+    <h2>Every trackable interaction</h2>
+    <p class="tab-note">Each record below maps one site interaction to a GTM trigger configuration and the GA4 report or audience it feeds. Entries marked <span class="conv-flag">CONVERSION</span> are the events imported into Google Ads.</p>
+  </div>
+
+  <!-- Booking form group -->
+  <div class="record-group">
+    <div class="record-group-label">Appointment booking form — 3 step</div>
+
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">booking_form_start</span>
+        <span class="trigger-pill">Custom Event</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">clinic_location</span> · <span class="p-key">entry_page</span> · <span class="p-key">session_id</span></div>
+        <div class="ga4-target"><strong>Funnel Exploration</strong> — top-of-funnel anchor step
+          <span class="aud">Compares form starts vs. page views to reveal pre-form friction</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">booking_step_complete</span>
+        <span class="trigger-pill">Custom Event</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">step_number</span> · <span class="p-key">step_name</span> · <span class="p-key">clinic_location</span> · <span class="p-key">specialty</span> · <span class="p-key">session_id</span></div>
+        <div class="ga4-target"><strong>Funnel Exploration</strong> — step-level completion rates, drop-off identification
+          <span class="aud">Audience: completed step 1, not step 2 → retargeting list</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">booking_abandoned</span>
+        <span class="trigger-pill">History Change</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">last_step_completed</span> · <span class="p-key">clinic_location</span> · <span class="p-key">session_id</span></div>
+        <div class="ga4-target"><strong>Funnel Exploration</strong> — drop-off by step
+          <span class="aud">Audience: abandoned at step 2 → high-intent RLSA list</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">booking_confirmed</span>
+        <span class="trigger-pill">Custom Event</span>
+        <span class="conv-flag">Conversion</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">clinic_location</span> · <span class="p-key">specialty</span> · <span class="p-key">preferred_date</span> · <span class="p-key">session_id</span> · <span class="p-key">value</span></div>
+        <div class="ga4-target"><strong>Conversions report</strong> — primary KPI · <strong>Google Ads import</strong> — Smart Bidding signal
+          <span class="aud">Audience: converted users → exclusion list in paid campaigns</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call now group -->
+  <div class="record-group">
+    <div class="record-group-label">Call Now buttons</div>
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">call_now_click</span>
+        <span class="trigger-pill">Click — tel: link</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">page_location</span> · <span class="p-key">click_source</span> · <span class="p-key">clinic_name</span> · <span class="p-key">device_type</span></div>
+        <div class="ga4-target"><strong>Events report</strong> — call intent by page type · secondary conversion
+          <span class="aud">Segments by click_source reveal which page drives most call intent</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp group -->
+  <div class="record-group">
+    <div class="record-group-label">WhatsApp widget</div>
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">whatsapp_click</span>
+        <span class="trigger-pill">Click — wa.me link</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">page_location</span> · <span class="p-key">click_position</span> · <span class="p-key">session_duration_seconds</span></div>
+        <div class="ga4-target"><strong>Events report</strong> — off-site intent
+          <span class="aud">session_duration_seconds reveals if users exhaust the site before messaging</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide group -->
+  <div class="record-group">
+    <div class="record-group-label">Download patient guide (gated PDF)</div>
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">guide_form_submit</span>
+        <span class="trigger-pill">Custom Event</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">guide_title</span> · <span class="p-key">page_location</span> · <span class="p-key">session_id</span></div>
+        <div class="ga4-target"><strong>Events report</strong> — lead capture mid-funnel
+          <span class="aud">Audience: downloaders who haven't booked → nurture targeting</span>
+        </div>
+      </div>
+    </div>
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">guide_download</span>
+        <span class="trigger-pill">Click — .pdf link</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">file_name</span> · <span class="p-key">guide_title</span> · <span class="p-key">session_id</span></div>
+        <div class="ga4-target"><strong>Events report</strong> — confirms actual download vs. form submit
+          <span class="aud">Delta vs guide_form_submit reveals delivery failures</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clinic pages group -->
+  <div class="record-group">
+    <div class="record-group-label">Clinic location pages — 9 total</div>
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">clinic_page_view</span>
+        <span class="trigger-pill">History Change</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">clinic_name</span> · <span class="p-key">clinic_city</span> · <span class="p-key">referrer_type</span> · <span class="p-key">page_location</span></div>
+        <div class="ga4-target"><strong>Pages and Screens report</strong> + custom dimension
+          <span class="aud">Segment by clinic_city → city-level bid adjustments</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blog group -->
+  <div class="record-group">
+    <div class="record-group-label">Blog article reads</div>
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">scroll_depth</span>
+        <span class="trigger-pill">Scroll Trigger</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">scroll_threshold</span> · <span class="p-key">article_title</span> · <span class="p-key">article_category</span> · <span class="p-key">time_on_page_seconds</span></div>
+        <div class="ga4-target"><strong>Events report</strong> — content engagement quality
+          <span class="aud">90% threshold = "read"; cross-ref with bookings to find converting content</span>
+        </div>
+      </div>
+    </div>
+    <div class="event-record">
+      <div class="event-record-head">
+        <span class="event-name-tag">article_read_complete</span>
+        <span class="trigger-pill">Scroll — 90%</span>
+      </div>
+      <div class="event-record-body">
+        <div class="param-line"><span class="p-key">article_title</span> · <span class="p-key">article_category</span> · <span class="p-key">read_time_seconds</span></div>
+        <div class="ga4-target"><strong>Engagement report</strong> — micro-conversion for content
+          <span class="aud">Audience: knee/hip article readers → high-intent segment</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SECTION 02 ═══════════════ -->
+  <div class="tab">
+    <div class="tab-marker">02</div>
+    <div class="tab-eyebrow">Funnel instrumentation</div>
+    <h2>The 3-step booking form</h2>
+    <p class="tab-note">GTM has no native visibility into multi-step form state — it can only react to a <code>dataLayer.push()</code> the front-end developer writes into the form's JavaScript. The trigger below listens for that push; the payload is the part GTM cannot generate on its own.</p>
+  </div>
+
+  <div class="annotation">
+    <p><strong>Who writes the dataLayer push?</strong> The front-end developer does — inside the click handler for each step's "Next" button. GTM's job starts after that: a Custom Event trigger named <code>booking_step_complete</code> catches the push and forwards it to a GA4 Event tag. GTM cannot detect a multi-step form transition by itself; without the developer's code, step 2 and step 3 are invisible to analytics entirely.</p>
+  </div>
+
+  <!-- Vitals-style funnel chart -->
+  <div class="vitals-chart">
+    <div class="vitals-chart-title">
+      <span>Funnel progression — expected completion rate</span>
+      <span>% of sessions reaching step</span>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Form started<span class="bar-event">booking_form_start</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+      <div class="bar-pct">100%</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Step 1 — clinic + specialty<span class="bar-event">step_number: 1</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+      <div class="bar-pct">~78%</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Step 2 — personal details<span class="bar-event">step_number: 2</span></div>
+      <div class="bar-track"><div class="bar-fill warn" style="width:46%"></div></div>
+      <div class="bar-pct">~46%</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Step 3 — confirmation reviewed<span class="bar-event">step_number: 3</span></div>
+      <div class="bar-track"><div class="bar-fill warn" style="width:38%"></div></div>
+      <div class="bar-pct">~38%</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Booking confirmed<span class="bar-event">booking_confirmed</span></div>
+      <div class="bar-track"><div class="bar-fill confirm" style="width:34%"></div></div>
+      <div class="bar-pct">~34%</div>
+    </div>
+  </div>
+
+  <p class="content-block" style="font-size:13px;color:var(--ink-soft);max-width:660px;">Figures above are illustrative targets for the GA4 Funnel Exploration once live — not historical data, since event tracking doesn't exist yet. Step 2 is flagged as the highest-risk drop-off point: personal detail fields are the classic healthcare-form abandonment trigger.</p>
+
+  <!-- dataLayer JSON blocks -->
+  <div class="content-block" style="margin-top:2rem;">
+    <h3 style="font-family:'SFMono-Regular','IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:1rem;">dataLayer.push() — exact payloads, not pseudocode</h3>
+  </div>
+
+  <div class="json-record">
+    <div class="json-record-tab"><span>dataLayer push</span><span class="step-tag">step 1 / 3</span></div>
+    <pre class="json-pre"><span class="c">// fires when user clicks "Next" on step 1</span>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+  <span class="k">'event'</span>:           <span class="s">'booking_step_complete'</span>,
+  <span class="k">'step_number'</span>:     <span class="n">1</span>,
+  <span class="k">'step_name'</span>:       <span class="s">'location_specialty_selected'</span>,
+  <span class="k">'clinic_location'</span>: <span class="s">'Koramangala, Bengaluru'</span>,  <span class="c">// dynamic</span>
+  <span class="k">'specialty'</span>:       <span class="s">'Knee Replacement'</span>,          <span class="c">// dynamic</span>
+  <span class="k">'session_id'</span>:      <span class="s">'{{SESSION_ID}}'</span>              <span class="c">// generated client-side</span>
+});</pre>
+  </div>
+
+  <div class="json-record">
+    <div class="json-record-tab"><span>dataLayer push</span><span class="step-tag">step 2 / 3 — no PII</span></div>
+    <pre class="json-pre"><span class="c">// fires when user clicks "Next" on step 2</span>
+<span class="c">// do NOT push name, phone, or email — data hygiene / GDPR Art. 5(1)(c)</span>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+  <span class="k">'event'</span>:              <span class="s">'booking_step_complete'</span>,
+  <span class="k">'step_number'</span>:        <span class="n">2</span>,
+  <span class="k">'step_name'</span>:          <span class="s">'personal_details_entered'</span>,
+  <span class="k">'clinic_location'</span>:    <span class="s">'Koramangala, Bengaluru'</span>,  <span class="c">// carried from step 1</span>
+  <span class="k">'specialty'</span>:          <span class="s">'Knee Replacement'</span>,          <span class="c">// carried from step 1</span>
+  <span class="k">'preferred_date_set'</span>: <span class="n">true</span>,                          <span class="c">// boolean only — no date value</span>
+  <span class="k">'session_id'</span>:         <span class="s">'{{SESSION_ID}}'</span>              <span class="c">// same as step 1</span>
+});</pre>
+  </div>
+
+  <div class="json-record">
+    <div class="json-record-tab"><span>dataLayer push</span><span class="step-tag">step 3 / 3 — confirmation</span></div>
+    <pre class="json-pre"><span class="c">// fires when user clicks "Confirm Booking" — before the API call</span>
+window.dataLayer.push({
+  <span class="k">'event'</span>:           <span class="s">'booking_step_complete'</span>,
+  <span class="k">'step_number'</span>:     <span class="n">3</span>,
+  <span class="k">'step_name'</span>:       <span class="s">'booking_confirmed'</span>,
+  <span class="k">'clinic_location'</span>: <span class="s">'Koramangala, Bengaluru'</span>,
+  <span class="k">'specialty'</span>:       <span class="s">'Knee Replacement'</span>,
+  <span class="k">'session_id'</span>:      <span class="s">'{{SESSION_ID}}'</span>
+});
+
+<span class="c">// then, AFTER the API call succeeds, push the conversion event separately:</span>
+window.dataLayer.push({
+  <span class="k">'event'</span>:            <span class="s">'booking_confirmed'</span>,         <span class="c">// this is the Google Ads conversion</span>
+  <span class="k">'clinic_location'</span>:  <span class="s">'Koramangala, Bengaluru'</span>,
+  <span class="k">'specialty'</span>:        <span class="s">'Knee Replacement'</span>,
+  <span class="k">'preferred_date'</span>:   <span class="s">'2025-08'</span>,                    <span class="c">// month only</span>
+  <span class="k">'session_id'</span>:       <span class="s">'{{SESSION_ID}}'</span>,
+  <span class="k">'value'</span>:            <span class="n">1</span>,
+  <span class="k">'currency'</span>:         <span class="s">'INR'</span>
+});</pre>
+  </div>
+
+  <div class="json-record">
+    <div class="json-record-tab"><span>dataLayer push</span><span class="step-tag">abandon / exit</span></div>
+    <pre class="json-pre"><span class="c">// fires on page unload / route change — read last completed step from state</span>
+window.dataLayer.push({
+  <span class="k">'event'</span>:                <span class="s">'booking_abandoned'</span>,
+  <span class="k">'last_step_completed'</span>: <span class="n">1</span>,         <span class="c">// 0 = never started, 1 or 2 = partial</span>
+  <span class="k">'clinic_location'</span>:      <span class="s">'Koramangala, Bengaluru'</span>,
+  <span class="k">'session_id'</span>:           <span class="s">'{{SESSION_ID}}'</span>
+});</pre>
+  </div>
+
+  <!-- ═══════════════ SECTION 03 ═══════════════ -->
+  <div class="tab">
+    <div class="tab-marker">03</div>
+    <div class="tab-eyebrow">Handoff document</div>
+    <h2>Dev brief — implementing step 2</h2>
+    <p class="tab-note">Exact instructions to hand the front-end/WordPress developer for the highest-risk step in the funnel.</p>
+  </div>
+
+  <div class="brief-sheet">
+    <div class="brief-sheet-header">Instruction sheet · booking form step 2 dataLayer push</div>
+
+    <div class="brief-item">
+      <div class="brief-item-num">01</div>
+      <div>
+        <h4>Where to add the code</h4>
+        <p>Inside the click handler for the "Next" button on step 2. If the form is React/Vue, call <code>dataLayer.push()</code> after client-side validation passes, before transitioning to step 3. If vanilla JS, add it inside the button's <code>addEventListener('click', ...)</code> callback.</p>
+      </div>
+    </div>
+
+    <div class="brief-item">
+      <div class="brief-item-num">02</div>
+      <div>
+        <h4>What values to pass</h4>
+        <p>Pull <code>clinic_location</code> and <code>specialty</code> from the step 1 state. Set <code>preferred_date_set: true</code> as a boolean only — never the actual date value or any typed text. Generate <code>session_id</code> once on form load (e.g. <code>crypto.randomUUID()</code>) and reuse it across all three steps.</p>
+      </div>
+    </div>
+
+    <div class="brief-item">
+      <div class="brief-item-num">03</div>
+      <div>
+        <h4>What must never be in the payload</h4>
+        <p>No name, phone, email, or full date of birth. The dataLayer is readable in the browser console and ingested by GTM — it cannot contain PII under GDPR Article 5(1)(c) or GA4's own data collection terms.</p>
+      </div>
+    </div>
+
+    <div class="brief-item">
+      <div class="brief-item-num">04</div>
+      <div>
+        <h4>How to verify it fires correctly</h4>
+        <p>Open DevTools Console, type <code>dataLayer</code> after clicking Next on step 2 — confirm an object with <code>event: 'booking_step_complete'</code> and <code>step_number: 2</code>. Or use GTM Preview Mode, which shows every push in real time alongside which tags it triggered.</p>
+      </div>
+    </div>
+
+    <div class="brief-item">
+      <div class="brief-item-num">05</div>
+      <div>
+        <h4>What happens on the GTM side</h4>
+        <p>A Custom Event trigger listening for <code>booking_step_complete</code> activates a GA4 Event tag, which reads the dataLayer variables and forwards them as event parameters. That configuration is on us — the developer's only job is firing the push at the right moment, with the right payload.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SECTION 04 ═══════════════ -->
+  <div class="tab">
+    <div class="tab-marker">04</div>
+    <div class="tab-eyebrow">GA4 reporting</div>
+    <h2>Surfacing drop-off in Funnel Exploration</h2>
+    <p class="tab-note">Configuration notes for the report that turns these events into a usable diagnosis.</p>
+  </div>
+
+  <div class="annotation teal">
+    <p><strong>Funnel type:</strong> set to <strong>Open funnel</strong> so users who enter directly at step 2 (e.g. via a deep link) are still counted. Run a second <strong>Closed funnel</strong> exploration in parallel to see strict sequential completion only — comparing the two reveals how many users skip the front door entirely.</p>
+  </div>
+
+  <div class="content-block" style="max-width:760px;">
+    <ul style="font-size:13.5px; color:var(--ink-soft); line-height:2; padding-left:1.3rem;">
+      <li><strong style="color:var(--ink);">Segment comparison:</strong> mobile vs desktop — step 2's text fields are the typical mobile drop-off culprit.</li>
+      <li><strong style="color:var(--ink);">Breakdown dimension:</strong> <code style="background:var(--teal-light);color:var(--teal);padding:1px 5px;border-radius:2px;font-family:'SFMono-Regular',monospace;font-size:11.5px;">clinic_location</code> — isolates whether specific clinics convert worse, pointing to local landing page or reputation issues rather than the funnel itself.</li>
+      <li><strong style="color:var(--ink);">Date range:</strong> align to campaign flight dates once paid media launches, to compare pre/post implementation baselines.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════ SECTION 05 — CONVERSION VERDICT ═══════════════ -->
+  <div class="tab">
+    <div class="tab-marker">05</div>
+    <div class="tab-eyebrow">Google Ads import</div>
+    <h2>The one conversion that matters</h2>
+  </div>
+
+  <div class="verdict">
+    <div class="verdict-header">
+      <div>
+        <div class="verdict-tag">Selected · primary conversion</div>
+        <div class="verdict-event">booking_confirmed</div>
+      </div>
+      <span class="verdict-badge">Import to Google Ads</span>
+    </div>
+    <div class="verdict-body">
+      <p><strong>booking_confirmed</strong> fires only after the booking API call succeeds — meaning it represents a real, committed appointment request, not just intent. It's the furthest point in the funnel still attributable on OrthoNow's own domain, before the user moves to a confirmation SMS or email channel that breaks click-to-outcome attribution.</p>
+
+      <div class="reason-grid">
+        <div class="reason-cell">
+          <h5>Why not booking_step_complete?</h5>
+          <p>Bidding on step completions optimises for form fillers, not patients — a looser signal that inflates volume but reduces appointment quality.</p>
+        </div>
+        <div class="reason-cell">
+          <h5>Why not call_now_click?</h5>
+          <p>A click on a tel: link doesn't confirm a call happened, and there's no call tracking layer yet to attribute outcomes back to specific clinics.</p>
+        </div>
+        <div class="reason-cell">
+          <h5>Why not whatsapp_click?</h5>
+          <p>The conversation leaves OrthoNow's domain at wa.me — no outcome data returns. Using it as a conversion optimises for link clicks, not booked patients.</p>
+        </div>
+        <div class="reason-cell">
+          <h5>Smart Bidding implication</h5>
+          <p>booking_confirmed feeds the highest-quality signal to Target CPA / Maximise Conversions. Mark call_now_click and guide_form_submit as observation-only in Ads.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="annotation teal">
+    <p><strong>Import steps:</strong> in GA4, Admin → Events → mark <code>booking_confirmed</code> as a conversion. In Google Ads, Tools → Conversions → Import → Google Analytics 4 properties → select <code>booking_confirmed</code>. Set the conversion window to 30 days — orthopedic decisions run a longer consideration cycle than e-commerce. Use Data-driven attribution once volume supports it; position-based until then.</p>
+  </div>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <div class="chart-footer">
+    <p>
+      <strong>Namoza × OrthoNow</strong> — Developer Task 01, GTM event schema<br>
+      9 clinics / Bengaluru, Hyderabad, Chennai — implementation pending front-end dev briefing<br>
+      Chart ref. NMZ-ON-01
+    </p>
+  </div>
+
+</div>
+
+</body>
+</html>
